@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aalia Badishan | Portfolio</title>
+<meta name="claude:search" content="A personal portfolio website styled like a retro pixel arcade game, with a press-start screen, an arcade cabinet portrait, a level-select menu, project cartridges that open as game windows, a skills inventory and a continue countdown for contact. Plum-black and lime pixel art with clouds, stars, a walking sprite, score counter and achievements. Similar to an 8-bit game menu or retro gaming résumé.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* VOICE: playful, confident, a little cheeky — a student who builds things.
+   IDEA: the whole portfolio is an 8-bit arcade game: press start, pick a level, open cartridges.
+   PICTURE: an arcade cabinet whose screen de-pixelates into Aalia's photo; a sprite walks the grass.
+   COLOUR and TYPE: plum-black ground, lime pixel borders, white clouds, pink sparks; Press Start 2P + VT323 + IBM Plex Mono.
+   LAYOUT: HUD bar on top, each section is a "level" in a pixel-bordered panel, full-width bands. */
+:root{color-scheme:dark;--bg:#1d0e22;--bg2:#271330;--panel:#2b1534;--lime:#a3f04a;--lime2:#6dbb2a;--ink:#f6f2ea;--dim:#c7b6d1;--pink:#ff6fae;--sun:#ffe66b;--px:4px;
+--pix:'Press Start 2P',monospace;--vt:'VT323',monospace;--body:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip;image-rendering:pixelated}
+a{color:var(--lime)}
+h1,h2,h3{font-family:var(--pix);font-weight:400;line-height:1.35;text-wrap:balance;margin:0}
+h2{font-size:clamp(18px,2.6vw,28px)}
+img{max-width:100%;display:block}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px);position:relative}
+.wrap{max-width:1240px;margin:0 auto;position:relative}
+/* pixel-rounded border used everywhere */
+.pb{background:var(--panel);box-shadow:0 calc(-1*var(--px)) 0 0 var(--lime),0 var(--px) 0 0 var(--lime),calc(-1*var(--px)) 0 0 0 var(--lime),var(--px) 0 0 0 var(--lime),0 0 0 calc(var(--px)*2) var(--bg),0 calc(var(--px)*3) 0 calc(var(--px)*0) rgba(0,0,0,.35)}
+.btn{font:13px/1 var(--pix);display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:14px 20px;border:0;cursor:pointer;color:#16091a;background:var(--lime);text-decoration:none;box-shadow:inset -4px -4px 0 var(--lime2),inset 4px 4px 0 #d4ff9a,0 6px 0 #0c050e;transition:transform .08s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(4px);box-shadow:inset -4px -4px 0 var(--lime2),inset 4px 4px 0 #d4ff9a,0 2px 0 #0c050e}
+.btn.alt{background:var(--ink);box-shadow:inset -4px -4px 0 #b9aec4,inset 4px 4px 0 #fff,0 6px 0 #0c050e}
+.btn.pink{background:var(--pink);box-shadow:inset -4px -4px 0 #c94584,inset 4px 4px 0 #ffb3d5,0 6px 0 #0c050e}
+:focus-visible{outline:3px dashed var(--sun);outline-offset:6px}
+.kicker{font:22px/1 var(--vt);color:var(--lime);display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.blink{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.float{animation:float 3s ease-in-out infinite}@keyframes float{50%{transform:translateY(-10px)}}
+.spin{animation:spin 4s steps(8) infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.twinkle{animation:tw 1.6s steps(3) infinite}@keyframes tw{50%{transform:scale(.4);opacity:.4}}
+.drift{animation:drift linear infinite}@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+.deco{position:absolute;pointer-events:none}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:90;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+
+<!-- ============ START SCREEN ============ -->
+<style>
+#start{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#3a1a46,var(--bg) 70%);cursor:pointer;transition:opacity .5s,transform .5s;padding:20px}
+#start.gone{opacity:0;transform:scale(1.15);pointer-events:none}
+#start .logo{font:clamp(26px,7vw,72px)/1.15 var(--pix);color:var(--ink);text-shadow:4px 4px 0 var(--lime2),8px 8px 0 #0c050e;margin:0}
+#start .logo span{display:inline-block;animation:drop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes drop{from{transform:translateY(-80vh)}}
+#start .sub{font:clamp(20px,3vw,30px)/1.2 var(--vt);color:var(--lime);margin:22px 0 40px;letter-spacing:.05em}
+#start .press{font:clamp(13px,2vw,18px)/1 var(--pix);color:var(--sun);background:none;border:0;cursor:pointer;padding:12px}
+#start .tiny{font:18px/1.4 var(--vt);color:var(--dim);margin-top:34px}
+.load{width:min(320px,70vw);height:20px;margin:28px auto 0;box-shadow:0 0 0 4px var(--ink);padding:4px}
+.load i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--lime) 0 12px,transparent 12px 16px);animation:fill 1.8s steps(18) forwards}
+@keyframes fill{to{width:100%}}
+</style>
+<div id="start" role="dialog" aria-label="Start screen">
+  <div>
+    <p class="kicker" style="justify-content:center">★ 1 PLAYER &nbsp;·&nbsp; INSERT COIN ★</p>
+    <p class="logo" aria-label="Aalia Badishan"><span>A</span><span>A</span><span>L</span><span>I</span><span>A</span><br><span>B</span><span>A</span><span>D</span><span>I</span><span>S</span><span>H</span><span>A</span><span>N</span></p>
+    <p class="sub">SOFTWARE ENGINEERING STUDENT · PORTFOLIO</p>
+    <button class="press blink" id="pressStart">▶ PRESS START</button>
+    <div class="load" aria-hidden="true"><i></i></div>
+    <p class="tiny">click, tap or press any key · © 2026 AALIA</p>
+  </div>
+</div>
+
+<!-- ============ HUD ============ -->
+<style>
+.hud{position:sticky;top:0;z-index:50;background:rgba(29,14,34,.92);backdrop-filter:blur(6px);border-bottom:4px solid var(--lime);font-family:var(--vt)}
+.hud nav{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:clamp(10px,2vw,26px);padding:8px max(5vw,16px);flex-wrap:wrap}
+.hud .p1{font:12px/1 var(--pix);color:var(--pink);text-decoration:none;white-space:nowrap}
+.hud .p1 b{color:var(--ink);font-weight:400}
+.lv{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.lv a{flex:none;font-size:22px;line-height:1;color:var(--dim);text-decoration:none;padding:8px 10px;white-space:nowrap}
+.lv a:hover,.lv a.on{color:#16091a;background:var(--lime)}
+.lv a.done::after{content:" ✓";color:var(--lime)}.lv a.on.done::after{color:#16091a}
+.score{display:flex;align-items:center;gap:14px;font-size:22px;white-space:nowrap}
+.score small{font-size:16px;color:var(--dim);display:block;line-height:1}
+.score strong{font-weight:400;color:var(--sun);font-size:26px;line-height:1}
+.hearts{color:var(--pink);letter-spacing:2px;font-size:24px}
+.snd{font:20px/1 var(--vt);background:none;border:2px solid var(--dim);color:var(--dim);padding:8px 10px;cursor:pointer;min-height:40px}
+.snd[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+@media(max-width:900px){.lv{order:3;flex-basis:100%;overflow-x:auto;flex-wrap:nowrap}.score{margin-left:auto}}
+@media(max-width:520px){.hearts,.score .hi{display:none}}
+</style>
+<header class="hud">
+  <nav aria-label="Level select">
+    <a class="p1" href="#home">1UP <b>AALIA</b></a>
+    <div class="lv">
+      <a href="#about" data-nav="about">LV1 About</a>
+      <a href="#projects" data-nav="projects">LV2 Quests</a>
+      <a href="#skills" data-nav="skills">LV3 Inventory</a>
+      <a href="#education" data-nav="education">LV4 Save point</a>
+      <a href="#contact" data-nav="contact">LV5 Continue?</a>
+    </div>
+    <div class="score">
+      <div><small>SCORE</small><strong id="score">000000</strong></div>
+      <div class="hi"><small>HI-SCORE</small><strong id="hi" style="color:var(--ink)">000000</strong></div>
+      <span class="hearts" aria-label="3 lives">♥♥♥</span>
+      <button class="snd" id="snd" aria-pressed="true" title="Music and sound effects">♪ ON</button>
+    </div>
+  </nav>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<style>
+.hero{min-height:calc(100svh - 70px);display:grid;align-items:center;overflow:hidden;padding-bottom:120px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);align-items:center;width:100%}
+.hero h1 .small{display:block;font-size:clamp(18px,2.6vw,30px);color:var(--ink);margin-bottom:14px}
+.hero h1 .big{display:block;font-size:clamp(38px,7.4vw,96px);line-height:1.05;color:var(--lime);text-shadow:5px 5px 0 #0c050e}
+.hero h1 .big span{display:inline-block;transition:transform .15s}
+.hero h1 .big span:hover{transform:translateY(-12px);color:var(--sun)}
+.role{font:24px/1.2 var(--vt);color:var(--sun);margin:22px 0 10px}
+.role .cur{display:inline-block;width:12px;height:22px;background:var(--sun);vertical-align:-3px;margin-left:4px}
+.intro{max-width:52ch;color:var(--dim);font-size:17px;margin:0 0 30px}
+.actions{display:flex;flex-wrap:wrap;gap:18px}
+.url{font:18px var(--vt);color:var(--dim);margin-top:28px}
+/* cabinet */
+.cab{width:min(360px,100%);margin:0 auto;position:relative;filter:drop-shadow(10px 14px 0 rgba(0,0,0,.4))}
+.marq{background:var(--pink);color:#16091a;font:clamp(12px,1.6vw,16px)/1 var(--pix);text-align:center;padding:16px 8px;box-shadow:inset -6px -6px 0 #c94584,inset 6px 6px 0 #ffb3d5;position:relative;overflow:hidden}
+.marq::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);animation:shine 3s infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.bezel{background:#3a1c47;padding:22px;box-shadow:inset -6px 0 0 #24102c,inset 6px 0 0 #54296a}
+.screen{position:relative;aspect-ratio:4/5;background:radial-gradient(circle at 50% 35%,#6a3a7a,#2a1235 75%);overflow:hidden;cursor:pointer;box-shadow:inset 0 0 0 4px #0c050e,inset 0 0 40px rgba(163,240,74,.25)}
+.screen::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(163,240,74,.08) 1px,transparent 1px) 0 0/100% 8px,linear-gradient(90deg,rgba(163,240,74,.08) 1px,transparent 1px) 0 0/8px 100%}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.screen .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px);pointer-events:none}
+.screen .scan::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(255,255,255,.07),transparent);animation:roll 4s linear infinite}
+@keyframes roll{from{top:-30%}to{top:100%}}
+.screen .tag{position:absolute;left:10px;top:10px;font:18px/1 var(--vt);color:var(--lime);text-shadow:2px 2px 0 #000}
+.screen .tag2{position:absolute;right:10px;bottom:10px;font:16px/1 var(--vt);color:var(--ink);background:rgba(0,0,0,.5);padding:4px 6px}
+.deck{background:#4a2459;height:84px;position:relative;box-shadow:inset 0 6px 0 #6a3a7a,inset 0 -6px 0 #2e1438;transform:perspective(300px) rotateX(18deg);transform-origin:top}
+.stick{position:absolute;left:22%;top:12px;width:14px;height:40px;background:#0c050e;transform-origin:bottom;animation:wig 2.4s steps(4) infinite}
+.stick::before{content:"";position:absolute;left:-11px;top:-20px;width:36px;height:36px;background:var(--pink);box-shadow:inset -5px -5px 0 #c94584,inset 5px 5px 0 #ffb3d5}
+@keyframes wig{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.abtn{position:absolute;top:28px;width:28px;height:28px;background:var(--lime);box-shadow:inset -4px -4px 0 var(--lime2),0 4px 0 #0c050e;animation:press 1.8s steps(1) infinite}
+.abtn:nth-of-type(2){left:52%;animation-delay:.3s}.abtn:nth-of-type(3){left:66%;background:var(--sun);animation-delay:.9s}.abtn:nth-of-type(4){left:80%;background:var(--pink);box-shadow:inset -4px -4px 0 #c94584,0 4px 0 #0c050e;animation-delay:1.3s}
+@keyframes press{0%,85%{transform:none}86%{transform:translateY(4px)}}
+.cbase{height:44px;background:#3a1c47;box-shadow:inset -6px 0 0 #24102c,inset 6px 0 0 #54296a;display:flex;justify-content:center;align-items:center;gap:8px}
+.cbase i{width:22px;height:30px;background:#0c050e;box-shadow:inset 0 0 0 4px #24102c;font:10px var(--pix);color:var(--sun);display:grid;place-items:center;font-style:normal}
+/* ground + sprite */
+.ground{position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(var(--lime) 0 12px,var(--lime2) 12px 20px,#4a8a1e 20px 100%)}
+.ground::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;background:linear-gradient(90deg,var(--lime) 0 8px,transparent 8px 16px) 0 0/16px 8px}
+.walker{position:absolute;bottom:68px;left:0;width:64px;cursor:pointer;animation:walk 18s linear infinite;z-index:2;background:none;border:0;padding:0}
+.walker svg{display:block;width:64px;height:auto;animation:bob .35s steps(2) infinite}
+.walker.jump svg{animation:jump .5s cubic-bezier(.3,.7,.4,1)}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes jump{50%{transform:translateY(-70px)}}
+@keyframes walk{0%,100%{transform:translateX(-80px)}50%{transform:translateX(calc(100vw + 10px))}}
+.walker .face{display:block;animation:flip 18s steps(1) infinite}
+@keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.tip{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);white-space:nowrap;font:10px/1 var(--pix);color:#16091a;background:var(--sun);padding:8px 10px;box-shadow:0 0 0 3px #0c050e,4px 4px 0 3px rgba(0,0,0,.4);animation:tipb 1s ease-in-out infinite;pointer-events:none}
+.tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-7px;border:7px solid transparent;border-top-color:var(--sun)}
+@keyframes tipb{50%{transform:translate(-50%,-6px)}}
+.walker.tried .tip{opacity:0;transition:opacity .3s}.walker.tried:hover .tip,.walker.tried:focus-visible .tip{opacity:1}
+@media(max-width:760px){.hero .deco.spin{display:none}.hero .deco.float{width:44px;top:2%}.hero .wrap{grid-template-columns:1fr}.cab{width:min(280px,80%)}.hero{padding-top:30px}}
+</style>
+<section class="hero band" id="home">
+  <svg class="deco drift" style="top:12%;animation-duration:70s" width="120" viewBox="0 0 30 12" aria-hidden="true"><path fill="#fff" d="M8 4h4V2h8v2h4v2h4v6H2V8h2V6h4z"/></svg>
+  <svg class="deco drift" style="top:46%;animation-duration:95s;animation-delay:-40s;opacity:.8" width="90" viewBox="0 0 30 12" aria-hidden="true"><path fill="#fff" d="M8 4h4V2h8v2h4v2h4v6H2V8h2V6h4z"/></svg>
+  <svg class="deco float" style="right:6%;top:6%" width="70" viewBox="0 0 14 14" aria-hidden="true"><path fill="var(--sun)" d="M4 0h6v2h2v2h2v6h-2v2h-2v2H4v-2H2v-2H0V4h2V2h2z"/><path fill="#e0b93a" d="M8 3h2v2H8zM4 8h2v2H4z"/></svg>
+  <svg class="deco spin" style="left:3%;top:18%" width="40" viewBox="0 0 10 10" aria-hidden="true"><path fill="var(--lime)" d="M4 0h2v3h1V2h2v2H8v1h2v2H8V6H7v1h1v2H6V7H4v3H2V8h1V7h1V6H3v1H1V5h2V4H1V2h2v1h1z"/></svg>
+  <div class="wrap">
+    <div>
+      <p class="kicker"><span class="blink">▶</span> PLAYER 1 · READY</p>
+      <h1><span class="small">Aalia Badishan's</span><span class="big" aria-label="Portfolio" id="bigword">PORTFOLIO</span></h1>
+      <p class="role" id="type" aria-live="off">&gt; <span id="typed">Software engineering student</span><span class="cur blink"></span></p>
+      <p class="intro">I build software and explore machine learning, data analytics, and embedded systems through hands-on projects.</p>
+      <div class="actions"><a class="btn" href="#projects">▶ VIEW MY WORK</a><a class="btn alt" href="#about">ABOUT ME</a></div>
+      <p class="url">University of Stirling · Sharjah, UAE · open to internships</p>
+    </div>
+    <div class="cab" aria-label="Arcade cabinet with Aalia's photo">
+      <div class="marq">AALIA.EXE</div>
+      <div class="bezel"><div class="screen" id="screen" role="button" tabindex="0" aria-label="Aalia Badishan — click to toggle 8-bit mode">
+        <canvas id="face"></canvas><div class="scan"></div><span class="tag blink">P1</span><span class="tag2" id="mode">HI-RES</span>
+      </div></div>
+      <div class="deck"><span class="stick"></span><span class="abtn"></span><span class="abtn"></span><span class="abtn"></span></div>
+      <div class="cbase"><i>25</i><i>¢</i></div>
+    </div>
+  </div>
+  <div class="ground" aria-hidden="true"></div>
+  <button class="walker" id="walker" aria-label="Pixel Aalia — click to jump" title="Click me!"></button>
+</section>
+
+<!-- ============ TICKER ============ -->
+<style>
+.ticker{background:var(--lime);color:#16091a;overflow:hidden;border-block:4px solid #0c050e;white-space:nowrap}
+.ticker div{display:inline-block;font:26px/1 var(--vt);padding:12px 0;animation:tick 30s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+</style>
+<div class="ticker" aria-hidden="true"><div>★ OPEN TO PAID INTERNSHIPS ★ SOFTWARE ★ DATA ★ AI ★ EMBEDDED SYSTEMS ★ JAVA · PYTHON · JAVASCRIPT · CLOJURE ★ BSc SOFTWARE ENGINEERING ★ OPEN TO PAID INTERNSHIPS ★ SOFTWARE ★ DATA ★ AI ★ EMBEDDED SYSTEMS ★ JAVA · PYTHON · JAVASCRIPT · CLOJURE ★ BSc SOFTWARE ENGINEERING&nbsp;</div></div>
+
+<!-- ============ ABOUT / LEVEL SELECT ============ -->
+<style>
+.about .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px}
+.profile{padding:clamp(22px,3vw,40px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+.avatar{width:110px;padding:12px;background:var(--bg2);box-shadow:inset 0 0 0 4px var(--lime2)}
+.avatar svg{width:100%;height:auto;display:block;animation:bob .8s steps(2) infinite}
+.stats{list-style:none;padding:0;margin:0 0 22px;font:22px/1.25 var(--vt);display:grid;gap:4px}
+.stats li{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px}.stats b{color:var(--lime);font-weight:400}
+.profile h2{margin-bottom:18px}
+.profile p{color:var(--dim);margin:0 0 14px;max-width:62ch}
+.profile p:last-child{color:var(--ink)}
+.menu{padding:clamp(22px,3vw,34px)}
+.menu h3{font-size:16px;margin-bottom:22px;display:flex;align-items:center;gap:12px}
+.menu ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.menu a{display:flex;gap:16px;align-items:center;font:24px/1 var(--vt);color:var(--ink);text-decoration:none;padding:12px 10px;position:relative}
+.menu a::before{content:"▶";color:var(--lime);opacity:0}
+.menu a:hover::before,.menu a:focus-visible::before{opacity:1;animation:blink .6s steps(1) infinite}
+.menu a:hover{background:rgba(163,240,74,.12)}
+.menu a span{font-family:var(--pix);font-size:13px;color:var(--lime)}
+.menu a em{margin-left:auto;font-style:normal;color:var(--dim);font-size:20px}
+.wave{display:block;margin-top:20px}
+@media(max-width:860px){.about .wrap{grid-template-columns:1fr}}
+@media(max-width:520px){.profile{grid-template-columns:1fr}.avatar{width:90px}}
+</style>
+<section class="band about" id="about" data-lvl="about">
+  <svg class="deco twinkle" style="right:4%;top:30px" width="26" viewBox="0 0 7 7" aria-hidden="true"><path fill="#fff" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/></svg>
+  <div class="wrap">
+    <article class="profile pb">
+      <div class="avatar" id="avatar" aria-hidden="true"></div>
+      <div>
+        <p class="kicker">LEVEL 1 · CHARACTER PROFILE</p>
+        <h2>About me</h2>
+        <ul class="stats">
+          <li><b>CLASS</b> Software engineer (student)</li>
+          <li><b>GUILD</b> University of Stirling</li>
+          <li><b>BASE</b> Sharjah, UAE</li>
+          <li><b>QUEST</b> Paid internship</li>
+        </ul>
+        <p>I'm a BSc (Hons) Software Engineering student at the University of Stirling, based in Sharjah, UAE. My interests span software development, machine learning, data analytics and embedded systems. I enjoy learning through hands-on projects and working through technical challenges.</p>
+        <p>I'm currently looking for a paid internship where I can contribute to real projects and develop my skills alongside experienced engineers.</p>
+      </div>
+    </article>
+    <nav class="menu pb" aria-label="Level select">
+      <h3><svg width="22" viewBox="0 0 10 10" class="spin" aria-hidden="true"><path fill="var(--lime)" d="M4 0h2v3h1V2h2v2H8v1h2v2H8V6H7v1h1v2H6V7H4v3H2V8h1V7h1V6H3v1H1V5h2V4H1V2h2v1h1z"/></svg>LEVEL SELECT</h3>
+      <ol>
+        <li><a href="#about"><span>01</span>About me<em>LV1</em></a></li>
+        <li><a href="#projects"><span>02</span>Quest log<em>LV2</em></a></li>
+        <li><a href="#skills"><span>03</span>Inventory<em>LV3</em></a></li>
+        <li><a href="#education"><span>04</span>Save point<em>LV4</em></a></li>
+        <li><a href="#contact"><span>05</span>Continue?<em>LV5</em></a></li>
+      </ol>
+      <svg class="wave" width="70" viewBox="0 0 18 8" aria-hidden="true"><path fill="var(--lime)" d="M0 1h3v1h3V1h3v1h3V1h3v1h3v1h-3v1h-3V3H9v1H6V3H3v1H0zM0 5h3v1h3V5h3v1h3V5h3v1h3v1h-3v1h-3V7H9v1H6V7H3v1H0z"/></svg>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ PROJECTS ============ -->
+<style>
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.head p{font:22px/1.2 var(--vt);color:var(--dim);margin:0}
+.modes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.modes button{font:20px/1 var(--vt);min-height:44px;padding:10px 16px;background:transparent;color:var(--ink);border:3px solid var(--dim);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#16091a}
+.modes button:hover{border-color:var(--lime)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:34px}
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;padding:16px 16px 20px;transition:transform .15s;position:relative}
+.card:hover,.card:focus-visible{transform:translateY(-8px) rotate(-.6deg)}
+.card:focus-visible{outline:3px dashed var(--sun);outline-offset:10px}
+.card[hidden]{display:none}
+.thumb{aspect-ratio:16/10;background:#0c050e;overflow:hidden;position:relative;margin-bottom:16px;clip-path:polygon(0 8px,8px 8px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 8px) calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 8px),0 calc(100% - 8px))}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .4s,filter .4s;filter:saturate(.9)}
+.card:hover .thumb img{transform:scale(1.06);filter:saturate(1.15)}
+.thumb .rover{position:absolute;inset:0;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#2a1235 0 14px,#331840 14px 28px)}
+.thumb .rover svg{width:46%;animation:roverx 3s ease-in-out infinite alternate}
+@keyframes roverx{from{transform:translateX(-22%)}to{transform:translateX(22%)}}
+.thumb .lvl{position:absolute;right:8px;top:8px;font:12px/1 var(--pix);background:var(--sun);color:#16091a;padding:7px 8px}
+.card small{font:18px/1 var(--vt);color:var(--pink);letter-spacing:.06em}
+.card h3{font-size:15px;margin:10px 0 10px;line-height:1.5}
+.card p{color:var(--dim);font-size:15px;margin:0 0 14px}
+.card b{font:21px/1.2 var(--vt);color:var(--lime);font-weight:400;margin-bottom:16px}
+.card .go{margin-top:auto;font:12px/1 var(--pix);color:var(--ink);display:flex;align-items:center;gap:8px}
+.card:hover .go{color:var(--sun)}.card:hover .go i{animation:blink .5s steps(1) infinite}
+.card .go i{font-style:normal}
+.sample{font:18px var(--vt);color:var(--dim);margin-top:26px}
+</style>
+<section class="band" id="projects" data-lvl="projects" style="background:var(--bg2)">
+  <svg class="deco float" style="right:5%;top:40px" width="54" viewBox="0 0 12 12" aria-hidden="true"><path fill="var(--lime)" d="M0 0h10l2 2v10H0z"/><path fill="#16091a" d="M3 0h6v4H3zM2 7h8v5H2z"/><path fill="var(--lime)" d="M7 1h1v2H7zM3 8h6v1H3zm0 2h6v1H3z"/></svg>
+  <div class="wrap">
+    <div class="head">
+      <div><p class="kicker">LEVEL 2 · QUEST LOG</p><h2>Selected work</h2></div>
+      <p>Software, data, and the web · pick a cartridge</p>
+    </div>
+    <div class="modes" role="group" aria-label="Filter projects">
+      <button type="button" aria-pressed="true" data-f="all">ALL GAMES</button>
+      <button type="button" aria-pressed="false" data-f="software">SOFTWARE</button>
+      <button type="button" aria-pressed="false" data-f="data">DATA &amp; AI</button>
+      <button type="button" aria-pressed="false" data-f="hardware">HARDWARE</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- project window -->
+<style>
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);width:min(980px,94vw);max-height:90vh;box-shadow:0 0 0 4px var(--lime),0 0 0 8px #0c050e,14px 18px 0 8px rgba(0,0,0,.5);overflow:hidden;display:none;flex-direction:column}
+dialog[open]{display:flex;animation:pop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+dialog::backdrop{background:rgba(12,5,14,.82);backdrop-filter:blur(3px)}
+#lb{background:transparent;box-shadow:none;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:16px;overflow:auto;cursor:zoom-out}
+#lb[open]{display:grid;place-items:center}
+#lb::backdrop{background:rgba(12,5,14,.92)}
+.lbwrap{display:grid;justify-items:center;gap:10px;max-width:min(1100px,100%)}
+#lbClose{justify-self:end;font:12px/1 var(--pix);min-height:44px;padding:0 16px;border:0;background:var(--lime);color:#16091a;cursor:pointer;box-shadow:0 4px 0 #0c050e}
+#lbImg{max-width:100%;max-height:calc(100dvh - 140px);object-fit:contain;background:#fff;box-shadow:0 0 0 4px var(--lime),0 0 0 8px #0c050e;cursor:default}
+#lbCap{margin:0;font:20px/1.3 var(--vt);color:var(--ink);text-align:center;max-width:70ch}
+.bar{display:flex;align-items:center;gap:12px;background:var(--lime);color:#16091a;padding:8px 8px 8px 16px;font:22px/1 var(--vt)}
+.bar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar i{width:16px;height:16px;border:3px solid #16091a;font-style:normal}
+.bar button{font:12px/1 var(--pix);min-height:40px;padding:0 14px;border:0;background:#16091a;color:var(--lime);cursor:pointer}
+.dbody{overflow:auto;padding:clamp(20px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px}
+.dbody small{font:20px/1 var(--vt);color:var(--pink)}
+.dbody h3{font-size:clamp(16px,2vw,22px);margin:10px 0 16px}
+.dbody p{color:var(--dim);margin:0 0 14px}
+.dbody .metric{display:inline-block;font:24px/1.2 var(--vt);color:#16091a;background:var(--lime);padding:6px 10px;margin:4px 0 18px}
+.dbody .note{border-left:4px solid var(--sun);padding:10px 14px;background:rgba(255,230,107,.07);color:var(--ink);font-size:15px}
+.dbody .note::before{content:"! NOTE  ";font:12px var(--pix);color:var(--sun)}
+.stack{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.stack span{font:18px/1 var(--vt);border:2px solid var(--lime2);color:var(--lime);padding:6px 8px}
+.figs{display:grid;gap:18px;align-content:start}
+.figs figure{margin:0;background:#fff;padding:8px;box-shadow:6px 6px 0 #0c050e}
+.figs figcaption{font:18px/1.2 var(--vt);color:#3a1c47;padding:8px 2px 2px}
+.figs .lead{color:var(--ink);font-size:15px;margin:0}
+.solo{grid-column:1/-1}
+.pairs{grid-column:1/-1}.pairs h4{font:22px/1 var(--vt);color:var(--sun);font-weight:400;margin:6px 0 14px;display:flex;gap:14px;align-items:baseline}.pairs h4 span{font-size:17px;color:var(--dim)}
+.pairgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.pair{margin:0;background:var(--bg);padding:10px;box-shadow:0 0 0 2px #44235a}.pair .two{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}.pair a{display:block;cursor:zoom-in}.pair img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;transition:transform .2s}.pair a:hover img{transform:scale(1.04)}.pair i{color:var(--lime);font-style:normal;font-size:12px}.pair figcaption{font:19px/1.2 var(--vt);color:var(--ink);margin-top:8px}.solo p{max-width:78ch}
+.bigfig{grid-column:1/-1;margin:0;background:#1d0e22;box-shadow:0 0 0 3px var(--lime2),6px 6px 0 3px #0c050e}.bigfig figcaption{font:18px/1.2 var(--vt);color:var(--dim);padding:8px 10px}.figs a,.bigfig a{display:block;cursor:zoom-in}
+@media(max-width:760px){.dbody{grid-template-columns:1fr}}
+</style>
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <div class="bar"><i aria-hidden="true"></i><span id="dlgFile">project.exe</span><button id="dlgClose" aria-label="Close project details">CLOSE ✕</button></div>
+  <div class="dbody" id="dlgBody"></div>
+</dialog>
+<dialog id="lb" aria-label="Enlarged image">
+  <div class="lbwrap"><button id="lbClose" aria-label="Close image">CLOSE ✕</button><img id="lbImg" alt=""><p id="lbCap"></p></div>
+</dialog>
+
+<!-- ============ SKILLS / INVENTORY ============ -->
+<style>
+.inv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px}
+.win{padding:0;overflow:hidden}
+.win .wt{display:flex;align-items:center;gap:10px;background:var(--lime);color:#16091a;font:20px/1 var(--vt);padding:8px 12px}
+.win .wt b{flex:1;font-weight:400}.win .wt i{width:12px;height:12px;background:#16091a}
+.win .wb{padding:22px}
+.win .ic{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.win .ic svg{width:44px;height:auto}
+.win h3{font-size:14px}
+.win .ic small{display:block;font:18px var(--vt);color:var(--dim)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.slot{all:unset;box-sizing:border-box;min-height:64px;padding:8px;display:grid;place-items:center;text-align:center;background:var(--bg);font:19px/1.05 var(--vt);color:var(--ink);cursor:pointer;box-shadow:inset 3px 3px 0 #0c050e,inset -3px -3px 0 #44235a;transition:transform .1s}
+.slot:hover,.slot:focus-visible{color:#16091a;background:var(--lime);box-shadow:inset 3px 3px 0 #d4ff9a,inset -3px -3px 0 var(--lime2);transform:translateY(-3px)}
+.slot.got{animation:got .4s}
+@keyframes got{40%{transform:scale(1.18) rotate(-4deg)}}
+.power{margin-top:40px;padding:22px 26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}
+.power h3{font-size:13px;color:var(--sun)}
+.power span{font:22px/1 var(--vt);display:flex;align-items:center;gap:8px}
+.power span::before{content:"";width:14px;height:14px;background:var(--pink);box-shadow:inset -3px -3px 0 #c94584;animation:float 1.4s ease-in-out infinite}
+.power span:nth-child(3)::before{animation-delay:.2s;background:var(--lime);box-shadow:inset -3px -3px 0 var(--lime2)}
+.power span:nth-child(4)::before{animation-delay:.4s;background:var(--sun);box-shadow:inset -3px -3px 0 #e0b93a}
+.power span:nth-child(5)::before{animation-delay:.6s}
+</style>
+<section class="band" id="skills" data-lvl="skills">
+  <svg class="deco drift" style="top:20px;animation-duration:110s;animation-delay:-60s;opacity:.7" width="100" viewBox="0 0 30 12" aria-hidden="true"><path fill="#fff" d="M8 4h4V2h8v2h4v2h4v6H2V8h2V6h4z"/></svg>
+  <div class="wrap">
+    <div class="head">
+      <div><p class="kicker">LEVEL 3 · INVENTORY</p><h2>Skills &amp; tools</h2></div>
+      <p>Items collected so far · tap one to equip</p>
+    </div>
+    <div class="inv" id="inv"></div>
+    <div class="power pb"><h3>POWER-UPS ▸ INTERESTS</h3><span>Software development</span><span>Machine learning</span><span>Data analytics</span><span>Embedded systems</span></div>
+  </div>
+</section>
+
+<!-- ============ EDUCATION / SAVE POINT ============ -->
+<style>
+.save{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,4vw,48px);align-items:center;padding:clamp(24px,4vw,48px)}
+.disk{width:clamp(90px,14vw,150px);animation:float 2.6s ease-in-out infinite}
+.save h2{margin-bottom:12px}
+.save .deg{font:26px/1.2 var(--vt);color:var(--lime);margin:0 0 6px}
+.save p{margin:0;color:var(--dim)}
+.prog{margin-top:24px;max-width:560px}
+.prog .lab{display:flex;justify-content:space-between;font:20px var(--vt);margin-bottom:6px}
+.prog .bar2{height:30px;padding:4px;box-shadow:0 0 0 4px var(--ink);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.prog .bar2 i{background:var(--bg);position:relative;overflow:hidden}
+.prog .bar2 i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--lime) 0 10px,var(--lime2) 10px 14px);transform:scaleX(0);transform-origin:left;transition:transform .6s steps(6)}
+.prog.go .bar2 i.f::after{transform:none}
+.prog.go .bar2 i.f:nth-child(2)::after{transition-delay:.6s}.prog.go .bar2 i.f:nth-child(3)::after{transition-delay:1.2s}
+.prog .bar2 i.now::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.35);animation:blink 1s steps(1) infinite}
+.saved{display:inline-block;margin-top:20px;font:12px var(--pix);color:var(--sun);opacity:0;transition:opacity .3s}
+.prog.go~.saved{opacity:1;transition-delay:2s}
+@media(max-width:560px){.save{grid-template-columns:1fr}}
+</style>
+<section class="band" id="education" data-lvl="education" style="background:var(--bg2)">
+  <div class="wrap">
+    <article class="save pb">
+      <svg class="disk" viewBox="0 0 16 16" aria-hidden="true"><path fill="var(--lime)" d="M0 0h13l3 3v13H0z"/><path fill="#16091a" d="M3 0h9v5H3zM2 8h12v8H2z"/><path fill="var(--lime)" d="M9 1h2v3H9z"/><path fill="var(--ink)" d="M3 9h10v6H3z"/><path fill="var(--pink)" d="M4 10h8v1H4zm0 2h6v1H4z"/></svg>
+      <div>
+        <p class="kicker">LEVEL 4 · SAVE POINT</p>
+        <h2>University of Stirling</h2>
+        <p class="deg">BSc (Hons) Software Engineering</p>
+        <p>Third year · Expected graduation 2028</p>
+        <div class="prog" id="prog">
+          <div class="lab"><span>DEGREE PROGRESS</span><span style="color:var(--lime)">YEAR 3 / 4</span></div>
+          <div class="bar2"><i class="f"></i><i class="f"></i><i class="f now"></i><i></i></div>
+        </div>
+        <span class="saved">✓ GAME SAVED</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ CONTACT / CONTINUE ============ -->
+<style>
+.cont{text-align:center;padding-bottom:140px;overflow:hidden}
+.cont .q{font:clamp(28px,6vw,64px)/1.1 var(--pix);color:var(--ink);text-shadow:5px 5px 0 var(--pink);margin:0}
+.count{font:clamp(90px,16vw,180px)/1 var(--pix);color:var(--sun);text-shadow:8px 8px 0 #0c050e;margin:18px 0}
+.count.tick{animation:tk .3s}
+@keyframes tk{from{transform:scale(1.3)}}
+.cont h2{font-size:clamp(16px,2.2vw,22px);margin:10px auto 14px;max-width:24ch}
+.cont p{color:var(--dim);max-width:52ch;margin:0 auto 30px}
+.cont .actions{justify-content:center}
+.mail{margin-top:28px;font:22px var(--vt);color:var(--ink);display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.mail button{font:18px var(--vt);background:none;color:var(--lime);border:2px solid var(--lime);padding:8px 12px;cursor:pointer;min-height:40px}
+.coin{position:absolute;width:28px;bottom:84px;animation:coin 1.4s steps(4) infinite}
+@keyframes coin{25%{transform:scaleX(.5)}50%{transform:scaleX(.1)}75%{transform:scaleX(.5)}}
+</style>
+<section class="band cont" id="contact" data-lvl="contact">
+  <div class="wrap">
+    <p class="kicker" style="justify-content:center">LEVEL 5 · FINAL STAGE</p>
+    <p class="q">CONTINUE?</p>
+    <div class="count" id="count" aria-hidden="true">9</div>
+    <h2>Let's build something together.</h2>
+    <p>Open to internship opportunities in software, data, AI and embedded systems.</p>
+    <div class="actions">
+      <a class="btn" href="mailto:aaliabadishan2@gmail.com">▶ YES! EMAIL ME</a>
+      <a class="btn pink" href="https://www.linkedin.com/in/aalia-badishan-3b016a337" rel="noopener noreferrer" target="_blank">LINKEDIN ↗</a>
+    </div>
+    <div class="mail"><span>aaliabadishan2@gmail.com</span><button id="copy" type="button">COPY</button></div>
+  </div>
+  <svg class="coin" style="left:12%" viewBox="0 0 8 8" aria-hidden="true"><path fill="var(--sun)" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#e0b93a" d="M3 2h2v4H3z"/></svg>
+  <svg class="coin" style="left:22%;animation-delay:-.4s" viewBox="0 0 8 8" aria-hidden="true"><path fill="var(--sun)" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#e0b93a" d="M3 2h2v4H3z"/></svg>
+  <svg class="coin" style="right:16%;animation-delay:-.8s" viewBox="0 0 8 8" aria-hidden="true"><path fill="var(--sun)" d="M2 0h4v1h1v1h1v4H7v1H6v1H2V7H1V6H0V2h1V1h1z"/><path fill="#e0b93a" d="M3 2h2v4H3z"/></svg>
+  <div class="ground" aria-hidden="true"></div>
+</section>
+</main>
+
+<style>
+footer{background:#0c050e;text-align:center;padding:22px 16px;font:20px/1.4 var(--vt);color:var(--dim)}
+footer b{color:var(--lime);font-weight:400}
+.toast{visibility:hidden;position:fixed;left:50%;bottom:24px;z-index:120;transform:translate(-50%,160%);background:var(--panel);box-shadow:0 0 0 4px var(--sun),0 0 0 8px #0c050e;padding:14px 20px;display:flex;gap:14px;align-items:center;max-width:92vw;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast b{font:11px/1.4 var(--pix);color:var(--sun);display:block}
+.toast span{font:22px/1.1 var(--vt)}
+.toast .trophy{font:28px var(--pix);color:var(--sun)}
+.plus{position:fixed;z-index:110;font:14px var(--pix);color:var(--sun);text-shadow:2px 2px 0 #0c050e;pointer-events:none;animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.confetti{position:fixed;width:10px;height:10px;z-index:115;pointer-events:none;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<footer>© 2026 Aalia Badishan · UAE · <b>psst… try ↑ ↑ ↓ ↓ ← → ← → B A</b></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="trophy">★</span><div><b id="tTitle">ACHIEVEMENT</b><span id="tText"></span></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- pixel sprite helper ---------- */
+const sprite=(rows,pal,label='')=>{const w=Math.max(...rows.map(r=>r.length));let r='';
+  rows.forEach((row,y)=>[...row].forEach((c,x)=>{if(pal[c])r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${pal[c]}"/>`}));
+  return `<svg viewBox="0 0 ${w} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`};
+const girlPal={H:'#2b1a1c',h:'#4a2c2a',S:'#c98a6b',s:'#a96d52',E:'#1a0d1f',M:'#b4505a',W:'#f1f4f7',w:'#b8c6d3',P:'#4b3b8a',B:'#0c050e',L:'#a3f04a'};
+const girl=[
+'....HHHHHHHH....','...HHhhhhhhHH...','..HHhHHHHHHhHH..','..HHHSSSSSSHHH..','.HHHSSSSSSSSHHH.',
+'.HHSSESSSSESSHH.','.HHSSESSSSESSHH.','.HHSSSSSSSSSSHH.','.HHSsSSssSSsSHH.','.HHHSSSMMSSSHHH.',
+'..HHHSSSSSSHHH..','..HH.WSSSSW.HH..','...WWWWwwWWWW...','..WWWWWwwWWWWW..','.WWWWWWwwWWLWWW.',
+'.WWwWWWwwWWWWwW.','.SWwWWWwwWWWWwS.','.S.WWWWwwWWWW.S.','...PPPPPPPPPP...','...PPPP..PPPP...',
+'...PPPP..PPPP...','..BBBBB..BBBBB..'];
+$('#walker').innerHTML=`<span class="tip">CLICK ME!</span><span class="face">${sprite(girl,girlPal)}</span>`;
+$('#avatar').innerHTML=sprite(girl,girlPal);
+const icons={
+ dev:[['GGGGGGGGGG','GDDDDDDDDG','GDLDDDDDDG','GDDLDDDDDG','GDLDDDDDDG','GDDDDDLLDG','GGGGGGGGGG','...GGGG...'],{G:'#f6f2ea',D:'#16091a',L:'#a3f04a'}],
+ data:[['........','......L.','......L.','...P..L.','...P..L.','Y..P..L.','Y..P..L.','GGGGGGGG'],{L:'#a3f04a',P:'#ff6fae',Y:'#ffe66b',G:'#f6f2ea'}],
+ eng:[['.G.G.G..','GGGGGGG.','GDDDDDGG','GDLLLDG.','GDLLLDGG','GDDDDDG.','GGGGGGGG','.G.G.G..'],{G:'#f6f2ea',D:'#16091a',L:'#a3f04a'}],
+ rover:[['.....LL.....','.....L......','..PPPPPPPP..','..PWWPPWWP..','LLLLLLLLLLLL','LDDLLLLLLDDL','.DWD....DWD.','..D......D..'],{L:'#a3f04a',P:'#ff6fae',W:'#f6f2ea',D:'#0c050e'}]};
+
+/* ---------- sound ---------- */
+let AC=null,sound=store.get('aalia-sound')!=='off';
+const ctx=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}};
+const beep=(f=660,d=.08,type='square',slide=0)=>{if(!sound||!ctx())return;try{
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,AC.currentTime+d);
+  g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+const jingle=notes=>notes.forEach((n,i)=>setTimeout(()=>beep(n,.1),i*90));
+/* chiptune loop: an original 32-step tune, very quiet */
+const mf=m=>440*2**((m-69)/12);
+const MEL=[76,79,81,79,76,74,72,74,76,0,79,76,74,72,69,0,77,81,84,81,79,76,72,76,74,76,79,76,74,71,67,0];
+const BAS=[48,48,45,45,41,41,43,43];
+let music=null,step=0,nextT=0;
+const tone=(f,t,d,type,vol)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)};
+const startMusic=()=>{if(!sound||music||!ctx())return;nextT=AC.currentTime+.1;
+  music=setInterval(()=>{if(!AC)return;while(nextT<AC.currentTime+.2){const e=.6/2.2;const m=MEL[step%32];if(m)tone(mf(m),nextT,e*.9,'square',.018);
+    if(step%4===0)tone(mf(BAS[(step/4|0)%8]),nextT,e*3.6,'triangle',.05);step++;nextT+=e}},40)};
+const stopMusic=()=>{clearInterval(music);music=null};
+const sndBtn=$('#snd');
+const paintSnd=()=>{sndBtn.setAttribute('aria-pressed',sound);sndBtn.textContent=sound?'♪ ON':'♪ OFF'};paintSnd();
+sndBtn.addEventListener('click',()=>{sound=!sound;store.set('aalia-sound',sound?'on':'off');paintSnd();if(sound){jingle([523,659,784]);startMusic()}else stopMusic()});
+/* browsers only allow audio after a tap or key press, so start on the first one */
+const kick=()=>{if(sound)startMusic();removeEventListener('pointerdown',kick);removeEventListener('keydown',kick)};
+addEventListener('pointerdown',kick);addEventListener('keydown',kick);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMusic();else if(sound&&AC)startMusic()});
+
+/* ---------- score ---------- */
+let score=0,shown=0,hi=+store.get('aalia-hi')||0;
+const pad=n=>String(n).padStart(6,'0');
+$('#hi').textContent=pad(hi);
+const add=(n,x,y)=>{score+=n;if(score>hi){hi=score;store.set('aalia-hi',hi);$('#hi').textContent=pad(hi)}
+  if(x!=null){const p=document.createElement('div');p.className='plus';p.textContent='+'+n;p.style.left=x+'px';p.style.top=y+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),900)}};
+(function roll(){if(shown<score){shown+=Math.max(1,Math.ceil((score-shown)/8));if(shown>score)shown=score;$('#score').textContent=pad(shown)}requestAnimationFrame(roll)})();
+let tT;const toast=(title,text)=>{$('#tTitle').textContent=title;$('#tText').textContent=text;$('#toast').classList.add('show');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('show'),3200);jingle([659,784,988,1319])};
+const confetti=()=>{if(reduce)return;const c=['#a3f04a','#ff6fae','#ffe66b','#f6f2ea'];for(let i=0;i<70;i++){const d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.top=-20-Math.random()*200+'px';d.style.background=c[i%4];d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}};
+
+/* ---------- start screen ---------- */
+const st=$('#start');let started=false;
+$$('#start .logo span').forEach((s,i)=>s.style.animationDelay=(i*.06)+'s');
+const begin=()=>{if(started)return;started=true;st.classList.add('gone');jingle([392,523,659,784]);setTimeout(()=>{st.remove();pix(true)},500);try{sessionStorage.setItem('aalia-start','1')}catch(e){}};
+let seen=false;try{seen=sessionStorage.getItem('aalia-start')}catch(e){}
+if(seen||reduce){st.remove();started=true}else{st.addEventListener('click',begin);addEventListener('keydown',begin,{once:true});$('#pressStart').focus({preventScroll:true})}
+
+/* ---------- starfield ---------- */
+const cv=$('#stars'),cx=cv.getContext('2d');let S=[];
+const size=()=>{cv.width=innerWidth;cv.height=innerHeight;S=Array.from({length:Math.round(innerWidth*innerHeight/9000)},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,s:Math.random()<.15?3:2,p:Math.random()*6}))};
+size();addEventListener('resize',size);
+const drawStars=t=>{cx.clearRect(0,0,cv.width,cv.height);for(const s of S){const a=reduce?.6:.35+.65*Math.abs(Math.sin(t/900+s.p));cx.fillStyle=`rgba(246,242,234,${a})`;cx.fillRect(s.x|0,s.y|0,s.s,s.s)}if(!reduce)requestAnimationFrame(drawStars)};
+requestAnimationFrame(drawStars);
+
+/* ---------- cabinet photo (de-pixelate) ---------- */
+const face=$('#face'),fx=face.getContext('2d'),img=new Image(),off=document.createElement('canvas');let block=1,eight=false,anim=0;
+img.src='profile.png';
+const render=()=>{if(!img.complete||!img.naturalWidth)return;const W=face.clientWidth*devicePixelRatio,H=face.clientHeight*devicePixelRatio;if(!W)return;face.width=W;face.height=H;
+  const sx=0,sy=170,sw=img.naturalWidth,sh=img.naturalHeight-sy;const sc=Math.max(W/sw,H/sh),dw=sw*sc,dh=sh*sc,dx=(W-dw)/2,dy=H-dh;
+  const b=Math.max(1,block*devicePixelRatio);off.width=Math.ceil(W/b);off.height=Math.ceil(H/b);const ox=off.getContext('2d');ox.clearRect(0,0,off.width,off.height);
+  ox.drawImage(img,sx,sy,sw,sh,dx/b,dy/b,dw/b,dh/b);fx.imageSmoothingEnabled=b<1.5;fx.clearRect(0,0,W,H);fx.drawImage(off,0,0,off.width,off.height,0,0,W,H)};
+const pix=(intro)=>{cancelAnimationFrame(anim);if(reduce){block=eight?12:1;render();return}
+  const from=intro?48:(eight?1:12),to=intro?(eight?12:1):(eight?12:1),t0=performance.now(),dur=intro?1600:600;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur);block=Math.round(from+(to-from)*k);render();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)};
+img.onload=()=>{block=started?48:48;render();if(started)pix(true)};
+new ResizeObserver(render).observe(face);
+const toggle8=()=>{eight=!eight;$('#mode').textContent=eight?'8-BIT':'HI-RES';pix(false);beep(eight?220:880,.15,'square',eight?.5:1.5)};
+$('#screen').addEventListener('click',toggle8);$('#screen').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle8()}});
+
+/* ---------- hero letters + typewriter ---------- */
+$('#bigword').innerHTML='PORTFOLIO'.split('').map(c=>`<span aria-hidden="true">${c}</span>`).join('');
+const roles=['Software engineering student','Machine learning explorer','Data analytics nerd','Embedded systems tinkerer','Future intern?'];
+let ri=0;if(!reduce)setInterval(async()=>{const el=$('#typed');let t=el.textContent;while(t.length){t=t.slice(0,-1);el.textContent=t;await new Promise(r=>setTimeout(r,28))}
+  ri=(ri+1)%roles.length;for(const ch of roles[ri]){t+=ch;el.textContent=t;await new Promise(r=>setTimeout(r,55))}},4200);
+
+/* ---------- walker jump ---------- */
+const wk=$('#walker');let jumps=0;wk.addEventListener('click',e=>{if(!jumps++){wk.classList.add('tried');wk.querySelector('.tip').textContent='JUMP!'}if(jumps===10)toast('ACHIEVEMENT UNLOCKED','Bunny hop: jumped 10 times');wk.classList.remove('jump');void wk.offsetWidth;wk.classList.add('jump');beep(330,.25,'square',3);add(10,e.clientX,e.clientY-40)});
+wk.addEventListener('animationend',e=>{if(e.animationName==='jump')wk.classList.remove('jump')},true);
+
+/* ---------- projects ---------- */
+const P=[
+{c:'data',tag:'HACKATHON · AI',t:'A World Away: Hunting for Exoplanets with AI',f:'a_world_away.exe',s:'A team project for the NASA Space Apps Challenge 2025 that classifies NASA Kepler objects as confirmed planets or not, wrapped in a space-themed web journey.',m:'NASA Space Apps 2025 / team of 5',img:'assets/exo-thumb.svg',pos:'center',alt:'Pixel illustration of a planet crossing its star',
+ body:['Built with Team Enforcers for the NASA Space Apps Challenge 2025, under the challenge "A World Away: Hunting for Exoplanets with AI".','The training script engineers features from NASA Kepler data: planet radius, orbital period and equilibrium temperature, plus mass estimated from a mass–radius relation, orbital distance from Kepler\'s third law, and inferred composition and atmosphere. It trains a scikit-learn Random Forest (200 trees, balanced class weights) on a stratified 80/20 split and reports a classification report and ROC AUC.','A FastAPI endpoint returns a planet / not-planet label with a probability. The web front end takes visitors from a landing page through an intro video and a menu to a training video or a test page that accepts CSV, JSON or ZIP uploads through a Flask backend, with a Three.js 3D robot and shooting stars along the way.'],
+ note:'Team project; model results were not supplied, so no accuracy is shown. The web demo\'s Flask endpoint summarises uploaded data, while the trained model is served separately through FastAPI.',stack:'Python / scikit-learn / Pandas / FastAPI / Flask / JavaScript / Three.js',lead:'',
+ big:['assets/exo-sketch.svg','System sketch: training pipeline, prediction API and the web journey, redrawn from the project source code.'],figs:[]},
+{c:'hardware',tag:'ROBOTICS · COMPETITION',t:'GENIX: Fighter Bot · MakeX 2023',f:'genix_fighter_bot.exe',s:'Our team robot for MakeX 2023: a joystick-controlled fighter that rolls balls in, springs them up to its arm and throws them at an opposing robot across the arena.',m:'MakeX Challenge / June 2023',img:'assets/makex-thumb.svg',pos:'center',alt:'Pixel robot with a flag and a medal',body:['Built GENIX: Fighter Bot with my team for the 2023 MakeX Robotics Competition (MakeX Challenge, "Energy Innovator"), held under the Mubarmij50 programme and supported by Sandooq Al Watan, Aldar and EdNex.','The challenge was a robot fight: each team drove its robot with a joystick and used its arm to throw objects at the other robot on the far side of the arena.','At the front, long zip ties on a spinning roller sweep balls into the robot. Each ball is then pushed up the column with a spring-like jump into a tray on top. The arm turns back to pick it up, then swings forward and throws it at the opponent.','GENIX moves on omnidirectional wheels, so it can drive forward, sideways and diagonally and spin on the spot to line up a throw. Everything is built on a blue metal construction frame.'],note:'',stack:'Robotics / Mechanical design / Ball intake / Omnidirectional drive / Teamwork',lead:'GENIX: Fighter Bot and my certificate of participation.',big:['assets/genix-sketch.svg','Design sketch: how a ball travels through the robot, its parts, how the wheels move and how a match works.'],figs:[['assets/makex-genix.jpg','GENIX: Fighter Bot, digital render.'],['assets/makex-certificate.jpg','Certificate of participation, June 2023.']]},
+{c:'software',tag:'WEB DESIGN · UX',t:'Lost and Unreleased: A Forgotten Archive',f:'lost_archive.exe',s:'A five-page website that gathers the scattered traces of cancelled video games into case files you can search, browse by year and quiz yourself on.',m:'5 pages / 6 case files / tested with 4 users',img:'assets/lost-thumb.svg',pos:'center',alt:'Pixel illustration of a mystery game cartridge under a magnifying glass',note:'Game screenshots in the prototype are AI-generated placeholders, and the case-file text is short educational prototype copy.',stack:'HTML / CSS / JavaScript / Bootstrap / UX research / Usability testing',lead:'',body:['Started from a real problem: what we know about cancelled games is scattered across screenshots, interviews, footage and old articles. A short survey showed people most wanted cancellation reasons, development history and visual evidence, so those became the core of every case file.','Designed for two personas, Alice, a retro gamer, and Maya, a media student. Went from plain desktop and mobile wireframes to dark retro mockups and a working prototype: Home, About, an Archive with search, filters and case files, a Timeline and a picture-clue Quiz.','Ran a cognitive walkthrough with four classmates on three tasks. It found two real problems, evidence buttons that did not jump to their section and quiz answers with no explanation, each with a proposed fix.'],big:['assets/lost-sketch.svg','Design sketch: sitemap, design process, palette and what usability testing found, redrawn from the design report.'],figs:[],pairs:[['assets/lost-home-wire.jpg','assets/lost-home-mock.jpg','Home · desktop'],['assets/lost-archive-wire.jpg','assets/lost-archive-mock.jpg','Archive · desktop'],['assets/lost-quiz-wire.jpg','assets/lost-quiz-mock.jpg','Quiz · mobile']]},
+{c:'data',tag:'MACHINE LEARNING',t:'Urban Infrastructure Failure Prediction',f:'failure_predict.exe',s:'A classifier that flags city blocks at risk of infrastructure failure, so inspectors know where to look first.',m:'95.6% test accuracy / 0.996 AUC',img:'assets/urban-thumb.svg',pos:'center',alt:'Pixel city skyline with one cracked building',note:'Meant to prioritise inspections, not replace them. Feature rankings show correlation, not causes, and bias across seasons and inspectors was not tested.',stack:'Orange / CRISP-DM / Logistic regression / Decision trees / Neural networks',lead:'The original Orange screenshots.',body:['Followed CRISP-DM on 456 city blocks (168 failures, 288 non-failures) with 10 input features. Filled 11 missing values, fixed typos such as "sumer" and "morni7ng", moved the inspector ID out of the features, one-hot encoded season and time window, and ranked features by information gain.','Split the data 320 / 68 / 68 with stratified sampling and compared nine settings of logistic regression, decision trees and neural networks using 5-fold cross-validation, changing one setting at a time. Logistic regression (C = 0.110) won on the validation set with 94.1% accuracy and 92% failure recall.','On 68 unseen records it got 65 right: accuracy 95.6%, AUC 0.996, F1 0.939 and MCC 0.905, with one false alarm and two missed failures.'],big:['assets/urban-sketch.svg','Model sketch: the CRISP-DM pipeline and final test results, redrawn from the assignment poster.'],figs:[['assets/matrix.png','Final confusion matrix on 68 held-out records.'],['assets/workflow.png','Complete Orange workflow.']]},
+{c:'data',tag:'DATA & NLP',t:'Sentiment Analysis Pipeline',f:'sentiment.exe',s:'A modular Python pipeline that reads a stream of short texts, scores how positive or negative each one is, and charts the mood over time.',m:'100 records / 56 positive · 28 neutral · 16 negative',img:'assets/senti-thumb.svg',pos:'center',alt:'Pixel happy, neutral and sad speech bubbles',note:'The stream is simulated and the labels are predictions, not measured accuracy. The pipeline was not rerun for this portfolio.',stack:'Python / Pandas / NLTK VADER / Matplotlib / Seaborn / Jupyter',lead:'The original charts.',body:['Split the work into small modules: ingest.py reads timestamped JSONL records, preprocess.py lowercases the text, tokenises it with regular expressions and removes custom stopwords, analyse.py scores it with NLTK VADER, and visualise.py draws the charts. main.py runs them in order.','Compound scores of +0.05 or more count as positive and -0.05 or less as negative; everything else is neutral. Results are saved to CSV, with a distribution chart, counts per 10 minutes and a 10-record rolling average. A Jupyter notebook prototyped the steps first.'],big:['assets/senti-sketch.svg','Pipeline sketch: the five modules and the results on the supplied stream, redrawn from the code and its output.'],figs:[['assets/sentiment-distribution.png','Sentiment distribution.'],['assets/sentiment-counts.png','Counts in 10-minute intervals.'],['assets/sentiment-trend.png','Rolling average of 10 records.']]},
+{c:'software',tag:'JAVA · ALGORITHMS',t:'University Management System',f:'university_sys.exe',s:'A Java system for students, professors and modules, used to practise refactoring, tree and graph algorithms, sorting and unit testing.',m:'Quicksort · BFS · DFS · JUnit',img:'assets/uni-thumb.svg',pos:'center',alt:'Pixel binary tree wearing a graduation cap',note:'The technical report shows all tests passing; they were not rerun here.',stack:'Java / OOP / Binary trees / Graphs / Quicksort / JUnit',lead:'',body:['Refactored the fields Student and Professor both repeated (name, registration number, email) into a new Person superclass using inheritance.','Explained and improved a level-order (breadth-first) walk of each cohort\'s binary tree of students, swapping an ArrayList for a LinkedList queue so taking the first item no longer shifts every element. Tracked down a logic error in the binary-search find() method with logger statements: bigger names were being sent left. Fixed it so smaller names go left and bigger names go right.','Implemented quicksort with a middle pivot to sort cohorts by module code or name in either order, with counters for comparisons, swaps and recursive calls. Added depth-first cycle detection to the module-prerequisite graph, and wrote JUnit tests for traversal, search, sorting, cycle detection and enrolment, each on freshly loaded data.'],big:['assets/uni-sketch.svg','Sketch: class map, level-order walk and the algorithms, redrawn from the technical document and Java source.'],figs:[]},
+{c:'software',tag:'DESKTOP SOFTWARE',t:'Library Analytics Dashboard',f:'library_dash.exe',s:'A Java Swing desktop dashboard for exploring a library\'s catalogue and loan history.',m:'3 media types / JSON + XML exports',img:'assets/lib-thumb.svg',pos:'center',alt:'Pixel bookshelf with spinning discs',note:'The Java sources compiled and the dashboard launched; full data-driven functionality was not retested.',stack:'Java / Swing / OOP / JSON / XML',lead:'The dashboard running.',body:['Built catalogue loading for books, CDs and DVDs, plus loan-file loading, report generation, OCLC and genre searches, popular-item analytics and export to JSON and XML.','Kept responsibilities separate: item classes for each media type, a LibraryFileLoader for the data files, a LibraryManager for searches and analytics, and a LibraryGUI for the Swing interface.'],big:['assets/lib-sketch.svg','Sketch: how the classes and data files fit together.'],figs:[['assets/library.png','Actual Java Swing dashboard launched from the source.']]},
+{c:'software',tag:'SOFTWARE MODELLING',t:'Traffic Light Systems',f:'traffic_lights.exe',s:'Three traffic light controllers modelled as Clojure statecharts, from a single light up to a three-way junction.',m:'3 statecharts / 26 tests (reported)',img:'assets/traffic-thumb.svg',pos:'center',alt:'Pixel traffic lights cycling through their colours',note:'The README reports 26 tests, 68 assertions and zero failures; tests were not rerun here.',stack:'Clojure / Statecharts / Mermaid / Testing',lead:'The original state sequence diagram.',body:['Started with a one-way light that follows the UK sequence (red, red and amber, green, amber) on each :next event. Then added :run and :halt controls, where a halt lets the light finish its sequence and stop safely at red.','Next, coordinated three lights at a West, North and South junction. Only one direction moves at a time and each gets a fair turn. The next direction starts red and amber as soon as the previous one is back at red, cutting the :next events between greens from four to three.','Each system has its own Mermaid diagram and tests for colour order, safe starting and stopping, and fairness.'],big:['assets/traffic-sketch.svg','Statechart sketch of all three systems, redrawn from the Mermaid diagrams.'],figs:[['assets/traffic.png','State sequence redrawn from the supplied Mermaid diagram.']]},
+{c:'software',tag:'WEB DEVELOPMENT',t:'Kumie Store',f:'kumie_store.exe',s:'A pastel online shop prototype for stationery and gift sets, from wireframe to working cart.',m:'19 products / 5 gift bundles',img:'assets/kumie-thumb.svg',pos:'center',alt:'Pixel shopping bag and gift box',note:'Payment is a prototype: UPI configuration is required, and payment verification is manual.',stack:'HTML / CSS / JavaScript',lead:'The design studies.',body:['Built a catalogue of 19 products and five gift bundles with product variants, image galleries, quantity controls and a cart that persists in localStorage. Checkout creates an order summary the customer can copy and send on Instagram.','Recreated the existing storefront as design studies first, from a low-fidelity wireframe to a high-fidelity pastel mockup.'],big:['assets/kumie-sketch.svg','Shopping flow sketch, from catalogue to checkout.'],figs:[['assets/kumie-wireframe.png','Low-fidelity wireframe: layout and content hierarchy.'],['assets/kumie-mockup.png','High-fidelity mockup: pastel visual design and product cards.']]},
+{c:'hardware',tag:'ROBOTICS & IOT',t:'Arduino Rover',f:'arduino_rover.exe',s:'A four-wheel-drive Arduino rover with an ultrasonic distance sensor that turns on a servo to look around.',m:'4WD / HC-SR04 sensor on an SG90 servo',img:'assets/rover-thumb.svg',pos:'center',alt:'Pixel illustration of a rover sensing ahead',
+ body:['Built a 4WD rover on a two-deck acrylic chassis with four DC gear motors, an Arduino board with a motor driver shield and an AA battery pack.','Mounted an HC-SR04 ultrasonic sensor on a cardboard bracket on top of an SG90 micro servo, so the sensor can turn to measure distance in different directions. A ribbon cable runs from the sensor to the board.'],
+ note:'Components identified from build photos. Control code and test results are not documented here yet.',stack:'Arduino / HC-SR04 / SG90 servo / DC gear motors / Robotics',lead:'Build photos.',
+ big:['assets/rover-sketch.svg','Design sketch: side view, top view and wiring overview, redrawn from the build photos.'],figs:[['assets/rover-side.jpg','Side view: two acrylic decks, battery pack at the rear, board and shield in the middle.'],['assets/rover-front.jpg','Front view: HC-SR04 sensor on its servo-driven bracket.'],['assets/rover-rear.jpg','Rear view: battery pack, shield wiring and the servo from behind.']]}];
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('#grid').innerHTML=P.map((p,i)=>`<button class="card pb" data-i="${i}" data-c="${p.c}">
+  <div class="thumb">${p.soon?`<div class="rover">${sprite(...icons.rover)}</div>`:`<img src="${p.img}" alt="${E(p.alt)}" loading="lazy"${p.pos?` style="object-position:${p.pos}"`:''}>`}<span class="lvl">${p.soon?'SOON':'1-'+(i+1)}</span></div>
+  <small>${E(p.tag)}</small><h3>${E(p.t)}</h3><p>${E(p.s)}</p>${p.m?`<b>${E(p.m)}</b>`:''}<span class="go"><i>▶</i> ${p.soon?'PREVIEW':'VIEW PROJECT'}</span></button>`).join('');
+const opened=new Set(),dlg=$('#dlg');let lastCard=null;
+const openP=(i,card,e)=>{const p=P[i];lastCard=card;$('#dlgFile').textContent=p.f;
+  $('#dlgBody').innerHTML=`${p.big?`<figure class="bigfig"><a href="${p.big[0]}" target="_blank" rel="noopener"><img src="${p.big[0]}" alt="${E(p.big[1])}"></a><figcaption>${E(p.big[1])} Click to open full size.</figcaption></figure>`:''}<div${p.big&&!p.figs.length?' class="solo"':''}><small>${E(p.tag)}</small><h3 id="dlgTitle">${E(p.t)}</h3><p>${E(p.s)}</p>${p.m?`<span class="metric">★ ${E(p.m)}</span>`:''}
+  ${p.body.map(b=>`<p>${E(b)}</p>`).join('')}${p.note?`<p class="note">${E(p.note)}</p>`:''}<div class="stack">${p.stack.split(' / ').map(s=>`<span>${E(s)}</span>`).join('')}</div></div>
+  ${p.big&&!p.figs.length?'':`<div class="figs">${p.lead?`<p class="lead">${E(p.lead)}</p>`:''}${p.figs.length?p.figs.map(f=>`<figure><a href="${f[0]}" target="_blank" rel="noopener"><img src="${f[0]}" alt="${E(f[1])}" loading="lazy"></a><figcaption>${E(f[1])}</figcaption></figure>`).join(''):`<figure style="background:var(--bg)"><div style="aspect-ratio:16/10;display:grid;place-items:center">${sprite(...icons.rover).replace('<svg','<svg style="width:50%"')}</div><figcaption style="color:var(--sun)">LOADING… project evidence to be added.</figcaption></figure>`}</div>`}${p.pairs?`<div class="pairs"><h4>WIREFRAME ▶ MOCKUP <span>click to enlarge</span></h4><div class="pairgrid">${p.pairs.map(([w,mk,l])=>`<figure class="pair"><div class="two"><a href="${w}" target="_blank" rel="noopener"><img src="${w}" alt="${E(l)} wireframe" loading="lazy"></a><i>▶</i><a href="${mk}" target="_blank" rel="noopener"><img src="${mk}" alt="${E(l)} mockup" loading="lazy"></a></div><figcaption>${E(l)}</figcaption></figure>`).join('')}</div></div>`:''}`;
+  dlg.showModal();$('#dlgBody').scrollTop=0;jingle([523,784]);
+  if(!opened.has(i)){opened.add(i);add(50,e.clientX,e.clientY);if(opened.size===P.length)setTimeout(()=>toast('ACHIEVEMENT UNLOCKED','Completionist — opened every project'),500)}};
+$('#grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openP(+c.dataset.i,c,e)});
+$('#dlgClose').addEventListener('click',()=>dlg.close());
+const lb=$('#lb');
+$('#dlgBody').addEventListener('click',e=>{const a=e.target.closest('a[href]');if(!a||!a.querySelector('img'))return;e.preventDefault();const im=a.querySelector('img');
+  $('#lbImg').src=a.getAttribute('href');$('#lbImg').alt=im.alt;$('#lbCap').textContent=im.alt;lb.showModal();beep(880,.05)});
+lb.addEventListener('click',e=>{if(e.target!==$('#lbImg'))lb.close()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{beep(392,.08);lastCard&&lastCard.focus({preventScroll:true})});
+$$('.modes button').forEach(b=>b.addEventListener('click',()=>{$$('.modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));beep(880,.05);
+  $$('.card').forEach(c=>{c.hidden=b.dataset.f!=='all'&&c.dataset.c!==b.dataset.f;if(!c.hidden&&!reduce)c.animate([{opacity:0,transform:'translateY(20px) scale(.95)'},{opacity:1,transform:'none'}],{duration:350,easing:'steps(5)'})})}));
+$$('.card').forEach(c=>c.addEventListener('mouseenter',()=>beep(1200,.03)));
+
+/* ---------- inventory ---------- */
+const INV=[['dev','Development','9 items',['Java','Python','JavaScript','HTML','CSS','Clojure','SQL','Bootstrap','Three.js']],
+ ['data','Data & AI','8 items',['Orange','scikit-learn','NLTK','Pandas','NumPy','Matplotlib','Data analysis','Machine learning']],
+ ['eng','Engineering','10 items',['Arduino','IoT','Robotics','Git','Gitea','JUnit','FastAPI','Flask','Software testing','Statecharts']]];
+$('#inv').innerHTML=INV.map(([k,t,n,items])=>`<article class="win pb"><div class="wt"><b>${k}_bag.inv</b><i></i><i></i></div><div class="wb">
+  <div class="ic">${sprite(...icons[k])}<div><h3>${E(t)}</h3><small>${n}</small></div></div>
+  <div class="slots">${items.map(s=>`<button class="slot" type="button">${E(s)}</button>`).join('')}</div></div></article>`).join('');
+const equipped=new Set();
+$('#inv').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;s.classList.remove('got');void s.offsetWidth;s.classList.add('got');beep(988,.06);beep(1319,.1);
+  if(!equipped.has(s.textContent)){equipped.add(s.textContent);add(10,e.clientX,e.clientY);if(equipped.size===INV.reduce((n,g)=>n+g[3].length,0))toast('ACHIEVEMENT UNLOCKED','Hoarder — equipped every item')}});
+
+/* ---------- levels visited ---------- */
+const visited=new Set();
+const io=new IntersectionObserver(es=>{for(const en of es){const id=en.target.id;if(!en.isIntersecting)continue;
+  $$('.lv a').forEach(a=>a.classList.toggle('on',a.dataset.nav===id));
+  if(id==='education')$('#prog').classList.add('go');
+  if(!visited.has(id)){visited.add(id);const a=$(`.lv a[data-nav="${id}"]`);a&&a.classList.add('done');add(100);
+    if(started&&visited.size>1)beep(523,.08),setTimeout(()=>beep(784,.12),90);
+    if(visited.size===5)setTimeout(()=>toast('ACHIEVEMENT UNLOCKED','Explorer — visited every level'),400)}}},{threshold:.3,rootMargin:'-10% 0px -30% 0px'});
+$$('[data-lvl]').forEach(s=>io.observe(s));
+
+/* ---------- continue countdown ---------- */
+let n=9;const cnt=$('#count');
+setInterval(()=>{n=n<=0?9:n-1;cnt.textContent=n===0?'0':n;if(n===0){cnt.textContent='♥'}cnt.classList.remove('tick');void cnt.offsetWidth;cnt.classList.add('tick')},1000);
+$('#copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText('aaliabadishan2@gmail.com');e.target.textContent='COPIED ✓';jingle([784,1047])}catch(err){e.target.textContent='SELECT & COPY'}setTimeout(()=>e.target.textContent='COPY',1800)});
+
+/* ---------- konami code ---------- */
+const K=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];let ki=0;
+addEventListener('keydown',e=>{ki=(e.key===K[ki]||e.key.toLowerCase()===K[ki])?ki+1:(e.key===K[0]?1:0);if(ki===K.length){ki=0;add(9999,innerWidth/2,innerHeight/2);confetti();toast('CHEAT CODE!','+9999 · you found the secret. Hire her?')}});
+}
+</script>
+</body>
+</html>
