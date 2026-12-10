@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" font-family="'Courier New',monospace">
+  <defs>
+    <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2f1838"/></pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3f04a"/></marker>
+    <marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6fae"/></marker>
+    <clipPath id="starclip"><circle cx="640" cy="560" r="46"/></clipPath>
+  </defs>
+  <rect width="1200" height="700" fill="#1d0e22"/>
+  <rect width="1200" height="700" fill="url(#g)"/>
+  <rect x="14" y="14" width="1172" height="672" fill="none" stroke="#a3f04a" stroke-width="3"/>
+
+  <text x="40" y="58" fill="#a3f04a" font-size="26" font-weight="bold">A WORLD AWAY · SYSTEM SKETCH</text>
+  <text x="40" y="84" fill="#c7b6d1" font-size="15">NASA Space Apps Challenge 2025 · Team Enforcers</text>
+  <text x="40" y="128" fill="#ffe66b" font-size="15" font-weight="bold">A · TRAINING PIPELINE</text>
+
+  <!-- row 1 -->
+  <g font-size="14" fill="#f6f2ea">
+    <rect x="40" y="145" width="250" height="150" fill="#271330" stroke="#8fb0ff" stroke-width="2"/>
+    <text x="56" y="172" fill="#8fb0ff" font-weight="bold" font-size="15">1 · DATA</text>
+    <text x="56" y="200">NASA Kepler</text><text x="56" y="222">objects of interest</text><text x="56" y="244">koi_disposition</text><text x="56" y="266">→ planet label</text>
+
+    <rect x="330" y="145" width="260" height="150" fill="#271330" stroke="#ffe66b" stroke-width="2"/>
+    <text x="346" y="172" fill="#ffe66b" font-weight="bold" font-size="15">2 · FEATURES</text>
+    <text x="346" y="200">radius · period · temp</text><text x="346" y="222">mass ← mass–radius law</text><text x="346" y="244">distance ← Kepler's 3rd</text><text x="346" y="266">composition · atmosphere</text>
+
+    <rect x="630" y="145" width="250" height="150" fill="#a3f04a" fill-opacity=".12" stroke="#a3f04a" stroke-width="3"/>
+    <text x="646" y="172" fill="#a3f04a" font-weight="bold" font-size="15">3 · MODEL</text>
+    <text x="646" y="200">Random Forest</text><text x="646" y="222">200 trees · depth 15</text><text x="646" y="244">balanced class weights</text><text x="646" y="266">80/20 stratified split</text>
+
+    <rect x="920" y="145" width="240" height="150" fill="#271330" stroke="#ff6fae" stroke-width="2"/>
+    <text x="936" y="172" fill="#ff6fae" font-weight="bold" font-size="15">4 · EXPORT</text>
+    <text x="936" y="200">model .pkl</text><text x="936" y="222">feature metadata .json</text><text x="936" y="244">classification report</text><text x="936" y="266">+ ROC AUC</text>
+  </g>
+  <g stroke="#a3f04a" stroke-width="2" fill="none">
+    <path d="M292 220H326" marker-end="url(#ar)"/><path d="M592 220H626" marker-end="url(#ar)"/><path d="M882 220H916" marker-end="url(#ar)"/>
+    <path d="M1040 297V356" marker-end="url(#ar)"/>
+  </g>
+  <!-- data pulse along pipeline -->
+  <circle r="5" fill="#ffe66b"><animateMotion dur="1.2s" begin="0s" repeatCount="indefinite" path="M292 220H326"/></circle><circle r="5" fill="#ffe66b"><animateMotion dur="1.2s" begin="0.4s" repeatCount="indefinite" path="M592 220H626"/></circle><circle r="5" fill="#ffe66b"><animateMotion dur="1.2s" begin="0.8s" repeatCount="indefinite" path="M882 220H916"/></circle>
+
+  <text x="40" y="350" fill="#ffe66b" font-size="15" font-weight="bold">B · APP</text>
+  <!-- API -->
+  <g font-size="14" fill="#f6f2ea">
+    <rect x="920" y="360" width="240" height="120" fill="#271330" stroke="#a3f04a" stroke-width="2"/>
+    <text x="936" y="387" fill="#a3f04a" font-weight="bold" font-size="15">5 · PREDICT API</text>
+    <text x="936" y="412" fill="#c7b6d1">FastAPI</text><text x="936" y="434">POST /predict-object</text><text x="936" y="456">→ planet + probability</text>
+
+    <rect x="520" y="360" width="340" height="120" fill="#271330" stroke="#8fb0ff" stroke-width="2"/>
+    <text x="536" y="387" fill="#8fb0ff" font-weight="bold" font-size="15">WEB BACKEND</text>
+    <text x="536" y="412" fill="#c7b6d1">Flask · POST /predict</text><text x="536" y="434">CSV · JSON · ZIP upload</text><text x="536" y="456">→ data summary</text>
+
+    <rect x="40" y="360" width="430" height="300" fill="#271330" stroke="#ff6fae" stroke-width="2"/>
+    <text x="56" y="387" fill="#ff6fae" font-weight="bold" font-size="15">WEB FRONT END</text>
+    <text x="56" y="410" fill="#c7b6d1">page-by-page journey</text>
+  </g>
+  <path d="M472 420H518" stroke="#ff6fae" stroke-width="2" fill="none" marker-start="url(#arp)" marker-end="url(#arp)"/>
+  <!-- journey chips -->
+  <g font-size="13" fill="#16091a" text-anchor="middle">
+    <rect x="60" y="430" width="120" height="34" fill="#ffe66b"/><text x="120" y="452">Landing</text>
+    <rect x="200" y="430" width="120" height="34" fill="#ffe66b"/><text x="260" y="452">Intro video</text>
+    <rect x="340" y="430" width="110" height="34" fill="#ffe66b"/><text x="395" y="452">Menu</text>
+    <rect x="200" y="500" width="140" height="34" fill="#a3f04a"/><text x="270" y="522">Training video</text>
+    <rect x="200" y="560" width="140" height="34" fill="#a3f04a"/><text x="270" y="582">Test data</text>
+    <rect x="360" y="560" width="90" height="34" fill="#f6f2ea"/><text x="405" y="582">Credits</text>
+  </g>
+  <g stroke="#f6f2ea" stroke-width="2" fill="none">
+    <path d="M180 447H196" marker-end="url(#ar)"/><path d="M320 447H336" marker-end="url(#ar)"/>
+    <path d="M395 466V485H270V496" marker-end="url(#ar)"/>
+    <path d="M395 485H180V577H196" marker-end="url(#ar)"/>
+    <path d="M340 577H356" marker-end="url(#ar)"/>
+  </g>
+  <text x="56" y="630" fill="#c7b6d1" font-size="13">+ Three.js 3D robot overlay · shooting stars</text>
+
+  <!-- transit illustration -->
+  <text x="520" y="512" fill="#ffe66b" font-size="15" font-weight="bold">C · WHAT IT HUNTS FOR</text>
+  <circle cx="640" cy="560" r="46" fill="#ffe66b"/>
+  <circle cx="640" cy="560" r="46" fill="none" stroke="#fff6b0" stroke-width="4" opacity=".6"/>
+  <g clip-path="url(#starclip)"><circle cy="560" r="11" fill="#1d0e22"><animate attributeName="cx" values="570;710" dur="4s" repeatCount="indefinite"/></circle></g>
+  <circle cy="560" r="11" fill="none" stroke="#ff6fae" stroke-width="2"><animate attributeName="cx" values="570;710" dur="4s" repeatCount="indefinite"/></circle>
+  <path d="M720 548H780V570H850V548H900" fill="none" stroke="#a3f04a" stroke-width="3"/>
+  <text x="720" y="600" fill="#c7b6d1" font-size="13">brightness dips as a</text>
+  <text x="720" y="618" fill="#c7b6d1" font-size="13">planet crosses its star</text>
+  <circle r="5" fill="#ffe66b"><animateMotion dur="4s" repeatCount="indefinite" path="M720 548H780V570H850V548H900"/></circle>
+
+  <text x="1160" y="666" fill="#c7b6d1" font-size="12" text-anchor="end">Redrawn from the project source code</text>
+</svg>
