@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 840" font-family="'Courier New',monospace">
+  <defs>
+    <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#2f1838" stroke-width="1"/></pattern>
+    <pattern id="G" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#3d2047" stroke-width="1.5"/></pattern>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a3f04a"/></marker>
+    <marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6fae"/></marker>
+    <g id="wheel">
+      <circle r="56" fill="#16091a" stroke="#f6f2ea" stroke-width="3"/>
+      <circle r="44" fill="none" stroke="#f6f2ea" stroke-width="1" stroke-dasharray="4 5"/>
+      <circle r="32" fill="none" stroke="#ffe66b" stroke-width="3"/>
+      <path d="M0-30V30M-28.5-9.3L28.5 9.3M-17.6 24.3L17.6-24.3M28.5-9.3L-28.5 9.3M17.6 24.3L-17.6-24.3" stroke="#ffe66b" stroke-width="2"/>
+      <circle r="7" fill="#ffe66b"/>
+    </g>
+    <g id="n"><circle r="13" fill="#ff6fae"/></g>
+  </defs>
+  <rect width="1200" height="840" fill="#1d0e22"/>
+  <rect width="1200" height="840" fill="url(#g)"/>
+  <rect width="1200" height="840" fill="url(#G)"/>
+  <rect x="14" y="14" width="1172" height="812" fill="none" stroke="#a3f04a" stroke-width="3"/>
+
+  <!-- title -->
+  <text x="40" y="58" fill="#a3f04a" font-size="26" font-weight="bold">ARDUINO ROVER · DESIGN SKETCH</text>
+  <text x="40" y="84" fill="#c7b6d1" font-size="15">Side view · top view · wiring</text>
+
+  <!-- ===== SIDE VIEW ===== -->
+  <text x="40" y="128" fill="#ffe66b" font-size="15" font-weight="bold">A · SIDE VIEW</text>
+  <line x1="60" y1="420" x2="700" y2="420" stroke="#c7b6d1" stroke-width="2" stroke-dasharray="10 6"/>
+  <!-- decks -->
+  <rect x="90" y="292" width="560" height="11" rx="5" fill="rgba(246,242,234,.12)" stroke="#f6f2ea" stroke-width="2"/>
+  <rect x="100" y="232" width="580" height="11" rx="5" fill="rgba(246,242,234,.12)" stroke="#f6f2ea" stroke-width="2"/>
+  <path d="M130 243V292M640 243V292" stroke="#c7b6d1" stroke-width="3"/>
+  <!-- battery pack (rear) -->
+  <rect x="118" y="256" width="150" height="34" rx="4" fill="#16091a" stroke="#ff6fae" stroke-width="2"/>
+  <path d="M155 256V290M193 256V290M231 256V290" stroke="#ff6fae" stroke-width="1"/>
+  <!-- board + shield -->
+  <rect x="300" y="266" width="150" height="24" fill="#16091a" stroke="#a3f04a" stroke-width="2"/>
+  <rect x="292" y="252" width="166" height="12" fill="#a3f04a" fill-opacity=".25" stroke="#a3f04a" stroke-width="2"/>
+  <circle cx="420" cy="278" r="4" fill="#a3f04a"><animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></circle>
+  <!-- motors -->
+  <rect x="200" y="305" width="92" height="26" rx="3" fill="#ffe66b" fill-opacity=".2" stroke="#ffe66b" stroke-width="2"/>
+  <rect x="448" y="305" width="92" height="26" rx="3" fill="#ffe66b" fill-opacity=".2" stroke="#ffe66b" stroke-width="2"/>
+  <!-- wheels -->
+  <use href="#wheel" x="205" y="364"/>
+  <use href="#wheel" x="535" y="364"/>
+  <!-- servo -->
+  <rect x="582" y="190" width="36" height="42" rx="3" fill="#3b6cff" fill-opacity=".35" stroke="#8fb0ff" stroke-width="2"/>
+  <rect x="574" y="200" width="52" height="7" fill="none" stroke="#8fb0ff" stroke-width="2"/>
+  <rect x="596" y="178" width="8" height="12" fill="#f6f2ea"/>
+  <!-- bracket -->
+  <path d="M588 178h40l-4-86h-30z" fill="#b08a5a" fill-opacity=".35" stroke="#d9b27c" stroke-width="2"/>
+  <!-- sensor -->
+  <rect x="618" y="58" width="10" height="74" fill="#3b6cff" fill-opacity=".5" stroke="#8fb0ff" stroke-width="2"/>
+  <rect x="628" y="64" width="22" height="22" fill="none" stroke="#f6f2ea" stroke-width="2"/>
+  <rect x="628" y="104" width="22" height="22" fill="none" stroke="#f6f2ea" stroke-width="2"/>
+  <g fill="none" stroke="#a3f04a" stroke-width="2">
+    <path d="M664 78q12 17 0 34"><animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite"/></path>
+    <path d="M680 68q20 27 0 54"><animate attributeName="opacity" values="0;1;0" dur="1.5s" begin=".3s" repeatCount="indefinite"/></path>
+  </g>
+  <!-- ribbon cable -->
+  <path d="M620 128C540 150 470 170 430 252" fill="none" stroke="#ff6fae" stroke-width="2" stroke-dasharray="6 4"/>
+  <!-- front arrow -->
+  <path d="M560 450h120" stroke="#a3f04a" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="560" y="472" fill="#a3f04a" font-size="14">FRONT</text>
+  <!-- callouts -->
+  <g font-size="14" font-weight="bold" fill="#16091a" text-anchor="middle">
+    <use href="#n" x="670" y="40"/><text x="670" y="45">1</text>
+    <use href="#n" x="560" y="110"/><text x="560" y="115">2</text>
+    <use href="#n" x="560" y="170"/><text x="560" y="175">3</text>
+    <use href="#n" x="80" y="226"/><text x="80" y="231">4</text>
+    <use href="#n" x="375" y="232"/><text x="375" y="237">5</text>
+    <use href="#n" x="193" y="236"/><text x="193" y="241">6</text>
+    <use href="#n" x="246" y="345"/><text x="246" y="350">7</text>
+    <use href="#n" x="125" y="400"/><text x="125" y="405">8</text>
+    <use href="#n" x="70" y="315"/><text x="70" y="320">9</text>
+    <use href="#n" x="500" y="168"/><text x="500" y="173">10</text>
+  </g>
+
+  <!-- ===== LEGEND ===== -->
+  <rect x="740" y="108" width="420" height="320" fill="#271330" stroke="#a3f04a" stroke-width="2"/>
+  <text x="760" y="138" fill="#ffe66b" font-size="15" font-weight="bold">PARTS LIST</text>
+  <g font-size="15" fill="#f6f2ea">
+    <text x="760" y="170"><tspan fill="#ff6fae">01</tspan>  HC-SR04 ultrasonic sensor</text>
+    <text x="760" y="196"><tspan fill="#ff6fae">02</tspan>  Cardboard sensor bracket</text>
+    <text x="760" y="222"><tspan fill="#ff6fae">03</tspan>  SG90 micro servo (sensor pan)</text>
+    <text x="760" y="248"><tspan fill="#ff6fae">04</tspan>  Upper acrylic deck</text>
+    <text x="760" y="274"><tspan fill="#ff6fae">05</tspan>  Arduino board + motor shield</text>
+    <text x="760" y="300"><tspan fill="#ff6fae">06</tspan>  AA battery pack</text>
+    <text x="760" y="326"><tspan fill="#ff6fae">07</tspan>  DC gear motors ×4</text>
+    <text x="760" y="352"><tspan fill="#ff6fae">08</tspan>  Rubber wheels ×4</text>
+    <text x="760" y="378"><tspan fill="#ff6fae">09</tspan>  Lower acrylic deck</text>
+    <text x="760" y="404"><tspan fill="#ff6fae">10</tspan>  Ribbon cable, sensor → board</text>
+  </g>
+
+  <!-- ===== TOP VIEW ===== -->
+  <text x="40" y="508" fill="#ffe66b" font-size="15" font-weight="bold">B · TOP VIEW</text>
+  <rect x="190" y="520" width="100" height="30" rx="6" fill="#16091a" stroke="#f6f2ea" stroke-width="2"/>
+  <rect x="470" y="520" width="100" height="30" rx="6" fill="#16091a" stroke="#f6f2ea" stroke-width="2"/>
+  <rect x="190" y="770" width="100" height="30" rx="6" fill="#16091a" stroke="#f6f2ea" stroke-width="2"/>
+  <rect x="470" y="770" width="100" height="30" rx="6" fill="#16091a" stroke="#f6f2ea" stroke-width="2"/>
+  <rect x="110" y="552" width="540" height="216" rx="40" fill="rgba(246,242,234,.08)" stroke="#f6f2ea" stroke-width="2"/>
+  <rect x="205" y="556" width="72" height="34" fill="#ffe66b" fill-opacity=".2" stroke="#ffe66b" stroke-width="2"/>
+  <rect x="485" y="556" width="72" height="34" fill="#ffe66b" fill-opacity=".2" stroke="#ffe66b" stroke-width="2"/>
+  <rect x="205" y="730" width="72" height="34" fill="#ffe66b" fill-opacity=".2" stroke="#ffe66b" stroke-width="2"/>
+  <rect x="485" y="730" width="72" height="34" fill="#ffe66b" fill-opacity=".2" stroke="#ffe66b" stroke-width="2"/>
+  <rect x="135" y="610" width="110" height="100" fill="#16091a" stroke="#ff6fae" stroke-width="2"/>
+  <path d="M135 635h110M135 660h110M135 685h110" stroke="#ff6fae" stroke-width="1"/>
+  <rect x="300" y="605" width="160" height="110" fill="#a3f04a" fill-opacity=".15" stroke="#a3f04a" stroke-width="2"/>
+  <g fill="#a3f04a"><rect x="310" y="612" width="14" height="10"/><rect x="330" y="612" width="14" height="10"/><rect x="310" y="698" width="14" height="10"/><rect x="330" y="698" width="14" height="10"/><rect x="436" y="645" width="14" height="30"/></g>
+  <text x="380" y="665" fill="#a3f04a" font-size="13" text-anchor="middle">ARDUINO</text>
+  <text x="380" y="682" fill="#a3f04a" font-size="13" text-anchor="middle">+ SHIELD</text>
+  <rect x="530" y="640" width="40" height="40" fill="#3b6cff" fill-opacity=".35" stroke="#8fb0ff" stroke-width="2"/>
+  <!-- sweep -->
+  <path d="M600 660L687 610A100 100 0 0 1 687 710Z" fill="#a3f04a" fill-opacity=".08" stroke="#a3f04a" stroke-width="1" stroke-dasharray="4 4"/>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-30 590 660;30 590 660;-30 590 660" dur="3s" repeatCount="indefinite"/>
+    <rect x="582" y="620" width="10" height="80" fill="#3b6cff" fill-opacity=".6" stroke="#8fb0ff" stroke-width="2"/>
+    <rect x="592" y="628" width="16" height="22" fill="none" stroke="#f6f2ea" stroke-width="2"/>
+    <rect x="592" y="670" width="16" height="22" fill="none" stroke="#f6f2ea" stroke-width="2"/>
+    <path d="M608 660H700" stroke="#a3f04a" stroke-width="2"/>
+  </g>
+  <text x="625" y="738" fill="#a3f04a" font-size="13">servo sweep</text>
+  <path d="M245 640C300 600 280 600 300 625" fill="none" stroke="#ff6fae" stroke-width="2" marker-end="url(#arp)"/>
+
+  <!-- ===== WIRING ===== -->
+  <text x="740" y="478" fill="#ffe66b" font-size="15" font-weight="bold">C · WIRING OVERVIEW</text>
+  <g font-size="14" text-anchor="middle">
+    <rect x="745" y="500" width="150" height="48" fill="#271330" stroke="#ff6fae" stroke-width="2"/><text x="820" y="529" fill="#f6f2ea">AA battery pack</text>
+    <rect x="905" y="590" width="190" height="60" fill="#a3f04a" fill-opacity=".15" stroke="#a3f04a" stroke-width="3"/><text x="1000" y="616" fill="#a3f04a" font-weight="bold">ARDUINO</text><text x="1000" y="636" fill="#a3f04a">+ motor shield</text>
+    <rect x="1005" y="500" width="150" height="48" fill="#271330" stroke="#8fb0ff" stroke-width="2"/><text x="1080" y="529" fill="#f6f2ea">HC-SR04 sensor</text>
+    <rect x="745" y="700" width="150" height="48" fill="#271330" stroke="#ffe66b" stroke-width="2"/><text x="820" y="729" fill="#f6f2ea">4 × DC motors</text>
+    <rect x="1005" y="700" width="150" height="48" fill="#271330" stroke="#8fb0ff" stroke-width="2"/><text x="1080" y="729" fill="#f6f2ea">SG90 servo</text>
+    <rect x="745" y="600" width="130" height="40" fill="#271330" stroke="#c7b6d1" stroke-width="2" stroke-dasharray="5 4"/><text x="810" y="625" fill="#c7b6d1">USB · laptop</text>
+  </g>
+  <g fill="none" stroke-width="2">
+    <path d="M820 548V570H960V588" stroke="#ff6fae" marker-end="url(#arp)"/>
+    <path d="M1080 548V570H1040V588" stroke="#a3f04a" marker-end="url(#ar)"/>
+    <path d="M960 650V675H820V698" stroke="#a3f04a" marker-end="url(#ar)"/>
+    <path d="M1040 650V675H1080V698" stroke="#a3f04a" marker-end="url(#ar)"/>
+    <path d="M875 620H903" stroke="#c7b6d1" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+  </g>
+  <g font-size="12" fill="#c7b6d1">
+    <text x="830" y="564">power</text><text x="1088" y="564">distance</text>
+    <text x="830" y="692">drive</text><text x="1088" y="692">angle</text>
+  </g>
+  <text x="1160" y="810" fill="#c7b6d1" font-size="12" text-anchor="end">Redrawn from build photos · not to scale</text>
+</svg>
